@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canadian Tax Advisor — Ollama AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="maple-leaf">🍁</span>
+        <div class="logo-text">
+          <strong>Canadian Tax Advisor</strong>
+          <span class="tagline">Local AI · CRA Publications · CanLII Case Law</span>
+        </div>
+      </div>
+      <div class="header-badges">
+        <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications.html" target="_blank" class="badge badge-cra">CRA Official</a>
+        <a href="https://www.canlii.org/?origLang=en" target="_blank" class="badge badge-canlii">CanLII Cases</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar">
+    <strong>Powered by Ollama.</strong> The AI searches CRA and CanLII live, then uses your local model to synthesize an authoritative answer. No data leaves your machine.
+  </div>
+
+  <main class="main-layout">
+    <aside class="sidebar">
+      <h3>Example Questions</h3>
+      <ul class="example-questions">
+        <li><button class="example-btn">Can I deduct home office expenses as a remote employee?</button></li>
+        <li><button class="example-btn">What are the tax consequences of flipping a house in Canada?</button></li>
+        <li><button class="example-btn">How is cryptocurrency taxed in Canada?</button></li>
+        <li><button class="example-btn">What triggers a CRA audit and what are my rights?</button></li>
+        <li><button class="example-btn">What is the principal residence exemption?</button></li>
+        <li><button class="example-btn">Do I need to register for HST GST as a freelancer?</button></li>
+        <li><button class="example-btn">What are the penalties for late tax returns?</button></li>
+        <li><button class="example-btn">How does TFSA contribution room work?</button></li>
+        <li><button class="example-btn">What is the small business deduction for a CCPC?</button></li>
+        <li><button class="example-btn">How is rental income taxed in Canada?</button></li>
+      </ul>
+
+      <div class="sidebar-section">
+        <h3>Sources</h3>
+        <ul class="source-list">
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications.html" target="_blank">CRA Publications</a></li>
+          <li><a href="https://www.canlii.org/?origLang=en" target="_blank">CanLII — Court Decisions</a></li>
+        </ul>
+      </div>
+
+      <button class="clear-btn" id="clearBtn">Clear Conversation</button>
+    </aside>
+
+    <div class="chat-area">
+      <div class="messages" id="messages">
+        <div class="welcome-message">
+          <h2>Ask any Canadian tax question</h2>
+          <p>Your local Ollama AI searches CRA publications and CanLII court decisions in real time, then synthesizes a direct, honest answer with citations.</p>
+          <p>Completely private — all processing happens on your machine.</p>
+        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar" style="display:none;">
+        <span class="spinner"></span>
+        <span id="statusText">Searching official sources...</span>
+      </div>
+
+      <div class="input-area">
+        <textarea
+          id="userInput"
+          placeholder="Ask your Canadian tax question... (Enter to send, Shift+Enter for new line)"
+          rows="3"
+          autofocus
+        ></textarea>
+        <button id="sendBtn" class="send-btn">
+          <span id="sendLabel">Ask</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Google AdSense ── -->
+  <!-- Replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID and data-ad-slot with your ad slot ID -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  <div class="ad-banner">
+    <div class="ad-placeholder">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="XXXXXXXXXX"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      <div class="ad-placeholder-label">Advertisement</div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Sources: <a href="https://www.canada.ca" target="_blank">canada.ca</a> &amp; <a href="https://www.canlii.org" target="_blank">canlii.org</a> &mdash; Powered by Ollama &mdash; Not legal advice</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
