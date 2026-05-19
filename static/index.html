@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canadian Tax Advisor — Ollama AI</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+  <script src="marked.min.js"></script>
 </head>
 <body>
+
   <header class="site-header">
     <div class="header-inner">
       <div class="logo">
@@ -25,10 +26,11 @@
   </header>
 
   <div class="disclaimer-bar">
-    <strong>Powered by Ollama.</strong> The AI searches CRA and CanLII live, then uses your local model to synthesize an authoritative answer. No data leaves your machine.
+    <strong>Powered by Ollama.</strong> Searches CRA &amp; CanLII live. No data leaves your machine.
   </div>
 
   <main class="main-layout">
+
     <aside class="sidebar">
       <h3>Example Questions</h3>
       <ul class="example-questions">
@@ -59,7 +61,7 @@
       <div class="messages" id="messages">
         <div class="welcome-message">
           <h2>Ask any Canadian tax question</h2>
-          <p>Your local Ollama AI searches CRA publications and CanLII court decisions in real time, then synthesizes a direct, honest answer with citations.</p>
+          <p>Your local Ollama AI searches CRA publications and CanLII court decisions in real time, then gives you a direct, honest answer with citations.</p>
           <p>Completely private — all processing happens on your machine.</p>
         </div>
       </div>
@@ -69,10 +71,25 @@
         <span id="statusText">Searching official sources...</span>
       </div>
 
+      <!-- Google AdSense — replace XXXXXXXX with your real IDs -->
+      <div class="ad-banner">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+        <div class="ad-placeholder">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="XXXXXXXXXX"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+          <div class="ad-placeholder-label">Advertisement</div>
+        </div>
+      </div>
+
       <div class="input-area">
         <textarea
           id="userInput"
-          placeholder="Ask your Canadian tax question... (Enter to send, Shift+Enter for new line)"
+          placeholder="Ask your Canadian tax question… (Enter to send, Shift+Enter for new line)"
           rows="3"
           autofocus
         ></textarea>
@@ -81,26 +98,11 @@
         </button>
       </div>
     </div>
+
   </main>
 
-  <!-- ── Google AdSense ── -->
-  <!-- Replace ca-pub-XXXXXXXXXXXXXXXX with your publisher ID and data-ad-slot with your ad slot ID -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
-  <div class="ad-banner">
-    <div class="ad-placeholder">
-      <ins class="adsbygoogle"
-           style="display:block"
-           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-           data-ad-slot="XXXXXXXXXX"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      <div class="ad-placeholder-label">Advertisement</div>
-    </div>
-  </div>
-
   <footer class="site-footer">
-    <p>Sources: <a href="https://www.canada.ca" target="_blank">canada.ca</a> &amp; <a href="https://www.canlii.org" target="_blank">canlii.org</a> &mdash; Powered by Ollama &mdash; Not legal advice</p>
+    <p>Sources: <a href="https://www.canada.ca" target="_blank">canada.ca</a> &amp; <a href="https://www.canlii.org" target="_blank">canlii.org</a> — Powered by Ollama — Not legal advice</p>
   </footer>
 
   <script src="app.js"></script>
