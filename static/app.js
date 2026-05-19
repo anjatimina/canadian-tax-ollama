@@ -18,10 +18,9 @@
           : marked(text);
       }
     } catch (e) {}
-    // plain fallback — wrap paragraphs, escape html
     return text
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .split(/\n\n+/).map(p => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
+      .split(/\n\n+/).map(function(p){ return "<p>" + p.replace(/\n/g, "<br>") + "</p>"; }).join("");
   }
 
   // ── DOM refs ─────────────────────────────────────────────────────────────
@@ -33,7 +32,6 @@
   var statusText = document.getElementById("statusText");
   var clearBtn   = document.getElementById("clearBtn");
 
-  // Guard — if any element is missing, show a clear error
   var missing = ["messages","userInput","sendBtn","sendLabel","statusBar","statusText","clearBtn"]
     .filter(function(id){ return !document.getElementById(id); });
   if (missing.length) {
@@ -95,7 +93,39 @@
     appendMsg("assistant", "**Error:** " + text);
   }
 
-  // ── Send ─────────────────────────────────────────────────────────────────
+  // ── SSE line parser ───────────────────────────────────────────────────────
+  // Shared by both XHR and fetch paths
+  function processLines(lines, state) {
+    lines.forEach(function(line) {
+      if (!line.startsWith("data: ")) return;
+      var raw = line.slice(6).trim();
+      if (!raw) return;
+      var evt;
+      try { evt = JSON.parse(raw); } catch(e) { return; }
+
+      if (evt.type === "status") {
+        setStatus(evt.text);
+      } else if (evt.type === "chunk") {
+        setStatus(null);
+        state.fullText += evt.content;
+        if (!state.bubble) {
+          state.bubble = appendMsg("assistant", state.fullText);
+        } else {
+          state.bubble.innerHTML = toHtml(state.fullText);
+          state.bubble.querySelectorAll("a").forEach(function(a){
+            a.target = "_blank"; a.rel = "noopener noreferrer";
+          });
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+      } else if (evt.type === "error") {
+        showError(evt.text);
+      } else if (evt.type === "done") {
+        setBusy(false); setStatus(null);
+      }
+    });
+  }
+
+  // ── XHR-based send (works in Safari + all browsers) ──────────────────────
   function send(text) {
     var trimmed = (text || "").trim();
     if (!trimmed || streaming) return;
@@ -107,68 +137,62 @@
     setBusy(true);
     setStatus("Searching CRA & CanLII…");
 
-    var bubble   = null;
-    var fullText = "";
+    var state    = { bubble: null, fullText: "" };
+    var consumed = 0;  // how many chars of responseText we've already parsed
+    var buf      = "";
 
-    fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: trimmed, history: history.slice(0, -1), model: "llama3.2" })
-    })
-    .then(function(res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      var reader  = res.body.getReader();
-      var decoder = new TextDecoder();
-      var buf     = "";
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/chat", true);
+    xhr.setRequestHeader("Content-Type", "application/json");
 
-      function read() {
-        return reader.read().then(function(chunk) {
-          if (chunk.done) { setBusy(false); setStatus(null); return; }
+    // onprogress fires incrementally in all browsers including Safari
+    xhr.onprogress = function() {
+      var newChunk = xhr.responseText.slice(consumed);
+      consumed = xhr.responseText.length;
 
-          buf += decoder.decode(chunk.value, { stream: true });
-          var lines = buf.split("\n");
-          buf = lines.pop();
+      buf += newChunk;
+      var lines = buf.split("\n");
+      buf = lines.pop(); // keep incomplete last line in buffer
+      processLines(lines, state);
+    };
 
-          lines.forEach(function(line) {
-            if (!line.startsWith("data: ")) return;
-            var raw = line.slice(6).trim();
-            if (!raw) return;
-            var evt;
-            try { evt = JSON.parse(raw); } catch(e) { return; }
-
-            if (evt.type === "status") {
-              setStatus(evt.text);
-            } else if (evt.type === "chunk") {
-              setStatus(null);
-              fullText += evt.content;
-              if (!bubble) {
-                bubble = appendMsg("assistant", fullText);
-              } else {
-                bubble.innerHTML = toHtml(fullText);
-                bubble.querySelectorAll("a").forEach(function(a){
-                  a.target = "_blank"; a.rel = "noopener noreferrer";
-                });
-                messagesEl.scrollTop = messagesEl.scrollHeight;
-              }
-            } else if (evt.type === "error") {
-              showError(evt.text);
-            } else if (evt.type === "done") {
-              setBusy(false); setStatus(null);
-            }
-          });
-
-          return read();
-        });
+    xhr.onload = function() {
+      // Flush any remaining buffered data
+      var remaining = xhr.responseText.slice(consumed);
+      if (remaining) {
+        buf += remaining;
+        var lines = buf.split("\n");
+        buf = "";
+        processLines(lines, state);
       }
-      return read();
-    })
-    .catch(function(err) { showError(err.message); })
-    .finally(function() {
-      if (fullText) history.push({ role: "assistant", content: fullText });
+      if (state.fullText) history.push({ role: "assistant", content: state.fullText });
       setBusy(false);
       setStatus(null);
       userInput.focus();
-    });
+    };
+
+    xhr.onerror = function() {
+      showError("Connection failed. Is the server running?");
+      if (state.fullText) history.push({ role: "assistant", content: state.fullText });
+      setBusy(false);
+      setStatus(null);
+      userInput.focus();
+    };
+
+    xhr.ontimeout = function() {
+      showError("Request timed out.");
+      setBusy(false);
+      setStatus(null);
+      userInput.focus();
+    };
+
+    xhr.timeout = 120000; // 2 min — Ollama can be slow on CPU
+
+    xhr.send(JSON.stringify({
+      message: trimmed,
+      history: history.slice(0, -1),
+      model: "llama3.2"
+    }));
   }
 
   // ── Events ────────────────────────────────────────────────────────────────
